@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: studioagent-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: studioagent-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: studioagent-redis
+          property: connectionString
+      - key: FAL_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: APP_ACCESS_TOKEN
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: DAILY_BUDGET_USD
+        value: "2.00"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "6"
+
+  - type: keyvalue
+    name: studioagent-redis
+    plan: free
+    ipAllowList: []
+    maxmemoryPolicy: allkeys-lru
+
+databases:
+  - name: studioagent-db
+    plan: free
+    databaseName: studioagent
+    user: studioagent
