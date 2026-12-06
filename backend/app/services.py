@@ -34,6 +34,14 @@ def spent_today() -> float:
     return float(total or 0.0)
 
 
+def generations_today() -> int:
+    start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    with session_scope() as db:
+        count = db.scalar(select(func.count(Generation.id)).where(
+            Generation.created_at >= start, Generation.cache_hit.is_(False)))
+    return int(count or 0)
+
+
 def serialize_generation(g: Generation) -> dict:
     return {
         "id": g.id, "created_at": g.created_at.isoformat(), "prompt": g.prompt, "refined_prompt": g.refined_prompt,

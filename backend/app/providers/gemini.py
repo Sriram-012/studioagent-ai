@@ -26,14 +26,18 @@ def _classify(exc: Exception) -> ProviderError:
 class GeminiProvider(ImageProvider):
     name = "gemini"
 
-    def __init__(self, api_key: str, text_model: str, image_model: str):
+    def __init__(self, api_key: str, text_model: str, image_model: str, image_enabled: bool = True):
         self._key = api_key
         self.text_model = text_model
         self.image_model = image_model
+        self.image_enabled = image_enabled
         self._client = None
 
     def is_configured(self) -> bool:
         return bool(self._key)
+
+    def is_image_configured(self) -> bool:
+        return self.is_configured() and self.image_enabled
 
     def _get_client(self):
         if not self.is_configured():

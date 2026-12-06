@@ -188,7 +188,7 @@ export default function Workspace({ config, metrics, loaded, onChanged }: Props)
           <div role="status" className="flex gap-3 rounded-md border border-warn/40 bg-warn/10 p-3 text-sm text-warn">
             <AlertTriangle size={16} className="mt-0.5 shrink-0" />
             <div>
-              Configuration required. Set FAL_KEY and/or GEMINI_API_KEY in the backend environment to enable generation.
+              Configuration required. Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in the backend environment to enable generation.
             </div>
           </div>
         )}

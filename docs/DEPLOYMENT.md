@@ -26,11 +26,14 @@ Set these environment variables on the web service (secrets are entered in the d
 
 | Variable | Value |
 | --- | --- |
-| `FAL_KEY` | your fal.ai key |
-| `GEMINI_API_KEY` | your Gemini key |
+| `CLOUDFLARE_ACCOUNT_ID` | your Cloudflare account ID (default free-tier image provider) |
+| `CLOUDFLARE_API_TOKEN` | your Cloudflare Workers AI API token |
+| `GEMINI_API_KEY` | your Gemini key (used for free-tier text intent planning) |
+| `ENABLE_PAID_IMAGE_PROVIDERS` | `false` (keeps paid fal.ai/Gemini image calls disabled) |
 | `APP_ACCESS_TOKEN` | a long random string; required on any public deployment |
 | `CORS_ORIGINS` | your Vercel URL, for example `https://studioagent-ai.vercel.app` |
-| `DAILY_BUDGET_USD` | for example `2.00` |
+| `DAILY_GENERATION_LIMIT` | `25` (protects the shared free-tier neuron quota) |
+| `RATE_LIMIT_PER_MINUTE` | `4` |
 
 `DATABASE_URL` and `REDIS_URL` are wired by the blueprint. Tables are created on first start.
 

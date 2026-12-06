@@ -76,6 +76,9 @@ def create_app(settings: Settings | None = None, store: Store | None = None, pro
     def configured() -> dict[str, bool]:
         return {n: p.is_configured() for n, p in app.state.providers.items()}
 
+    def configured_image() -> dict[str, bool]:
+        return {n: p.is_image_configured() for n, p in app.state.providers.items()}
+
     @app.get("/health")
     def health():
         db_ok = True
@@ -95,29 +98,33 @@ def create_app(settings: Settings | None = None, store: Store | None = None, pro
     @app.get("/api/config")
     def config():
         spent = services.spent_today()
+        gen_today = services.generations_today()
         prov = configured()
+        img_prov = configured_image()
         return {
             "providers": prov,
-            "generation_enabled": any(prov.values()),
+            "image_providers": img_prov,
+            "generation_enabled": any(img_prov.values()),
             "llm_enabled": prov.get("gemini", False),
             "access_token_required": bool(settings.app_access_token),
             "limits": {"max_upload_mb": settings.max_upload_mb, "max_prompt_chars": settings.max_prompt_chars,
                        "daily_budget_usd": settings.daily_budget_usd, "spent_today_usd": round(spent, 6),
+                       "daily_generation_limit": settings.daily_generation_limit, "generations_today": gen_today,
                        "max_cost_per_request_usd": settings.max_cost_per_request_usd,
                        "max_retries": settings.max_retries},
             "presets": [{"id": p.id, "label": p.label, "description": p.description} for p in PRESETS.values()],
             "tools": [{"name": t.name, "provider": t.provider, "tasks": list(t.tasks), "tier": t.tier,
-                       "est_cost_usd": t.est_cost_usd, "available": prov.get(t.provider, False)} for t in TOOLS],
-            "cost_note": "Costs are estimates derived from public provider pricing, not billed amounts.",
+                       "est_cost_usd": t.est_cost_usd, "available": img_prov.get(t.provider, False)} for t in TOOLS],
+            "cost_note": "Cloudflare Workers AI runs on the free tier ($0.00 estimated within daily neuron limits). Paid provider costs are estimates if enabled.",
         }
 
     @app.post("/api/generations", status_code=202)
     async def create_generation(request: Request, prompt: str = Form(""), preset: str | None = Form(None),
                                 quality_mode: str = Form("balanced"), image: UploadFile | None = File(None)):
         check_token(request)
-        if not any(configured().values()):
+        if not any(configured_image().values()):
             raise err(503, "configuration_required",
-                      "No image provider configured. Set FAL_KEY and/or GEMINI_API_KEY on the server.")
+                      "No image provider configured. Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN on the server.")
         preset = preset or None
         data: bytes | None = None
         if image is not None and image.filename:
@@ -129,6 +136,9 @@ def create_app(settings: Settings | None = None, store: Store | None = None, pro
         ip = request.client.host if request.client else "unknown"
         if app.state.store.incr_with_ttl(f"rate:{ip}", 60) > settings.rate_limit_per_minute:
             raise err(429, "rate_limited", "Too many generation requests. Try again in a minute.")
+        if services.generations_today() >= settings.daily_generation_limit:
+            raise err(429, "quota_exceeded",
+                      f"Daily free-tier generation limit of {settings.daily_generation_limit} reached")
         if services.spent_today() >= settings.daily_budget_usd:
             raise err(402, "budget_exceeded", f"Daily budget of ${settings.daily_budget_usd:.2f} reached")
         job_id = services.create_job(app.state.store, settings)

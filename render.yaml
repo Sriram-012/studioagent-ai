@@ -17,18 +17,24 @@ services:
           type: keyvalue
           name: studioagent-redis
           property: connectionString
-      - key: FAL_KEY
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: ENABLE_PAID_IMAGE_PROVIDERS
+        value: "false"
       - key: APP_ACCESS_TOKEN
         sync: false
       - key: CORS_ORIGINS
         sync: false
+      - key: DAILY_GENERATION_LIMIT
+        value: "25"
       - key: DAILY_BUDGET_USD
         value: "2.00"
       - key: RATE_LIMIT_PER_MINUTE
-        value: "6"
+        value: "4"
 
   - type: keyvalue
     name: studioagent-redis

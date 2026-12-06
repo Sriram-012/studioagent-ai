@@ -210,7 +210,7 @@ def build_graph(deps: AgentDeps):
         return {"plan": plan, "_detail": f"{len(steps)} steps, up to {deps.retries_allowed} retries"}
 
     async def select_tool_node(state: AgentState) -> dict:
-        configured = {n for n, p in deps.providers.items() if p.is_configured()}
+        configured = {n for n, p in deps.providers.items() if p.is_image_configured()}
         meta = state.get("input_meta") or {}
         mp = (meta.get("width", 1024) * meta.get("height", 1024)) / 1_000_000 if meta else 1.0
         ranked = rank_tools(state["task_type"], state.get("quality_mode", "balanced"), configured,
@@ -218,12 +218,12 @@ def build_graph(deps: AgentDeps):
         primary, fallback = select_primary_and_fallback(ranked)
         if primary is None:
             any_for_task = rank_tools(state["task_type"], state.get("quality_mode", "balanced"),
-                                      {"fal", "gemini"}, 1e9, mp)
+                                      {"cloudflare", "fal", "gemini"}, 1e9, mp)
             if any_for_task and configured:
                 msg = "Estimated cost exceeds the per-request budget limit"
                 code = "budget_exceeded"
             else:
-                msg = "No image provider configured. Set FAL_KEY and/or GEMINI_API_KEY on the server."
+                msg = "No image provider configured. Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN on the server."
                 code = "configuration_required"
             return {"status": "failed", "error": msg, "error_code": code, "_status": "error", "_detail": msg}
         est = calculate_cost(primary, mp)

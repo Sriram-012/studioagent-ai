@@ -12,8 +12,11 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
 
     # Credentials (server-side only)
+    cloudflare_account_id: str = ""
+    cloudflare_api_token: str = ""
     gemini_api_key: str = ""
     fal_key: str = ""
+    enable_paid_image_providers: bool = False
 
     # Models
     gemini_text_model: str = "gemini-3.5-flash-lite"
@@ -30,8 +33,9 @@ class Settings(BaseSettings):
     max_image_px: int = 4096
     max_prompt_chars: int = 1000
     daily_budget_usd: float = 2.00
+    daily_generation_limit: int = 25
     max_cost_per_request_usd: float = 0.10
-    rate_limit_per_minute: int = 6
+    rate_limit_per_minute: int = 4
     app_access_token: str = ""  # when set, required in the X-Access-Token header
 
     # Agent behaviour

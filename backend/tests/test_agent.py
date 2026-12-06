@@ -160,3 +160,28 @@ def test_provider_error_classification():
 
     err = _classify(_QuotaErr("429 RESOURCE_EXHAUSTED: You exceeded your current quota, check billing"))
     assert err.recoverable is False and "quota exhausted" in str(err).lower()
+
+
+def test_cloudflare_selection_and_adapter_helpers():
+    import io
+    import httpx
+    from PIL import Image
+    from app.providers.cloudflare import CloudflareProvider, _fit_reference_image
+
+    t2i = rank_tools(TEXT_TO_IMAGE, "balanced", {"cloudflare"}, 0.10)
+    edit = rank_tools(IMAGE_EDIT, "balanced", {"cloudflare"}, 0.10)
+    bg = rank_tools(BACKGROUND_REPLACE, "balanced", {"cloudflare"}, 0.10)
+    assert [t.name for t in t2i] == ["cf_flux_schnell"]
+    assert [t.name for t in edit] == ["cf_flux_klein"]
+    assert [t.name for t in bg] == ["cf_flux_klein"]
+
+    big = make_image((800, 600))
+    fitted = _fit_reference_image(big)
+    im = Image.open(io.BytesIO(fitted))
+    assert max(im.width, im.height) <= 512
+
+    with pytest.raises(ConfigurationRequired):
+        CloudflareProvider._raise_for_status(httpx.Response(401, json={"errors": [{"message": "Invalid token"}]}))
+    with pytest.raises(ProviderError) as exc_info:
+        CloudflareProvider._raise_for_status(httpx.Response(429, json={"errors": [{"message": "Rate limit"}]}))
+    assert exc_info.value.recoverable is True

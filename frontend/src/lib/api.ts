@@ -12,6 +12,8 @@ export type AppConfig = {
     max_prompt_chars: number;
     daily_budget_usd: number;
     spent_today_usd: number;
+    daily_generation_limit?: number;
+    generations_today?: number;
     max_cost_per_request_usd: number;
     max_retries: number;
   };

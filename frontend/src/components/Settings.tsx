@@ -34,8 +34,9 @@ export default function Settings({ config, health, onChanged }: { config: AppCon
         <div className="mb-3 break-all font-mono text-xs text-muted">{API_URL}</div>
         <Status ok={!!health?.database.ok} label={`Database (${health?.database.dialect ?? "unknown"})`} />
         <Status ok={!!health?.redis.ok} label={`Redis (${health?.redis.backend ?? "unknown"})`} />
-        <Status ok={!!config?.providers.fal} label="fal.ai image provider" />
-        <Status ok={!!config?.providers.gemini} label="Gemini LLM and image provider" />
+        <Status ok={!!config?.providers.cloudflare} label="Cloudflare Workers AI (image)" />
+        <Status ok={!!config?.providers.gemini} label="Gemini LLM (planning)" />
+        <Status ok={!!config?.providers.fal} label="fal.ai (paid, optional)" />
         {health && !health.redis.ok && (
           <p className="mt-3 text-xs text-muted">Redis is unreachable. The backend uses an in-memory fallback for job state and caching, which is not shared across processes.</p>
         )}
@@ -65,6 +66,7 @@ export default function Settings({ config, health, onChanged }: { config: AppCon
         {config ? (
           <dl className="space-y-2 text-sm">
             {[
+              ["Daily generation limit", `${config.limits.generations_today ?? 0} / ${config.limits.daily_generation_limit ?? 25}`],
               ["Daily budget", `$${config.limits.daily_budget_usd.toFixed(2)}`],
               ["Spent today (estimated)", `$${config.limits.spent_today_usd.toFixed(4)}`],
               ["Max cost per request", `$${config.limits.max_cost_per_request_usd.toFixed(2)}`],

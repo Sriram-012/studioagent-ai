@@ -48,6 +48,11 @@ class ProviderResult:
 # Estimated prices per generated image of roughly one megapixel. These are
 # estimates based on public provider pricing and are labelled as such in the UI.
 TOOLS: tuple[ToolSpec, ...] = (
+    ToolSpec("cf_flux_schnell", "cloudflare", "@cf/black-forest-labs/flux-1-schnell", (TEXT_TO_IMAGE,), "fast", 0.0,
+             "Cloudflare Workers AI FLUX.1 Schnell: free-tier text-to-image"),
+    ToolSpec("cf_flux_klein", "cloudflare", "@cf/black-forest-labs/flux-2-klein-4b",
+             (IMAGE_EDIT, BACKGROUND_REPLACE), "balanced", 0.0,
+             "Cloudflare Workers AI FLUX.2 Klein 4B: free-tier reference-image editing"),
     ToolSpec("fal_flux_schnell", "fal", "fal-ai/flux/schnell", (TEXT_TO_IMAGE,), "fast", 0.003,
              "FLUX schnell: very fast, low cost text-to-image"),
     ToolSpec("fal_flux_dev", "fal", "fal-ai/flux/dev", (TEXT_TO_IMAGE,), "quality", 0.025,
@@ -74,6 +79,9 @@ class ImageProvider(ABC):
 
     @abstractmethod
     def is_configured(self) -> bool: ...
+
+    def is_image_configured(self) -> bool:
+        return self.is_configured()
 
     @abstractmethod
     async def run(self, tool: ToolSpec, task: str, prompt: str, image: bytes | None, image_mime: str | None,
