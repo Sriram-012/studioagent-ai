@@ -157,3 +157,24 @@ def test_store_memory_fallback_and_redis():
     assert red.incr_with_ttl("c", 60) == 1 and red.incr_with_ttl("c", 60) == 2
     red.delete("k")
     assert red.get_json("k") is None
+
+
+def test_sqlite_directory_creation_and_env_override(tmp_path, monkeypatch):
+    from app.db import _prepare_sqlite_url, get_engine
+
+    nested = tmp_path / "nested" / "dir" / "studio.db"
+    url = f"sqlite:///{nested.as_posix()}"
+    resolved = _prepare_sqlite_url(url)
+    assert nested.parent.exists()
+    init_engine(resolved)
+    assert get_engine().dialect.name == "sqlite"
+    assert nested.exists()
+
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.setenv("DATABASE_URL", "")
+    s_render = Settings(_env_file=None)
+    assert s_render.database_url == "sqlite:////tmp/studioagent.db"
+
+    monkeypatch.setenv("DATABASE_URL", url)
+    s_override = Settings(_env_file=None)
+    assert s_override.database_url == url

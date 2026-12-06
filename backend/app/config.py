@@ -1,8 +1,15 @@
 """Application settings loaded from environment variables."""
 from functools import lru_cache
+import os
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_database_url() -> str:
+    if os.getenv("RENDER"):
+        return "sqlite:////tmp/studioagent.db"
+    return "sqlite:///./studioagent.db"
 
 
 class Settings(BaseSettings):
@@ -23,9 +30,16 @@ class Settings(BaseSettings):
     gemini_image_model: str = "gemini-3.1-flash-image"
 
     # Infrastructure
-    database_url: str = "sqlite:///./studioagent.db"
+    database_url: str = Field(default_factory=_default_database_url)
     redis_url: str = "redis://localhost:6379/0"
     cors_origins: str = "http://localhost:3000"
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, v):
+        if v is None or (isinstance(v, str) and not v.strip()):
+            return _default_database_url()
+        return v.strip() if isinstance(v, str) else v
 
     # Limits and spending protection
     max_upload_mb: int = 8
