@@ -10,7 +10,8 @@ from app.providers import build_providers
 
 from .conftest import make_deps, make_image
 
-pytestmark = pytest.mark.skipif(not (os.getenv("FAL_KEY") or os.getenv("GEMINI_API_KEY")),
+_cfg = Settings()  # reads backend/.env as well as the process environment
+pytestmark = pytest.mark.skipif(not (_cfg.fal_key or _cfg.gemini_api_key),
                                 reason="FAL_KEY or GEMINI_API_KEY required for live generation")
 
 

@@ -76,8 +76,15 @@ class FalProvider(ImageProvider):
         if resp.status_code < 400:
             return
         recoverable = resp.status_code in (408, 429) or resp.status_code >= 500
-        if resp.status_code in (401, 403):
+        if resp.status_code == 401:
             raise ConfigurationRequired("fal.ai rejected the credentials (check FAL_KEY)")
+        if resp.status_code == 403:
+            # Account-level problem such as exhausted balance: not retryable, but fallback providers may still work.
+            try:
+                detail = resp.json().get('detail', resp.text)
+            except ValueError:
+                detail = resp.text
+            raise ProviderError(f'fal.ai access denied: {str(detail)[:160]}', recoverable=False)
         raise ProviderError(f"fal.ai HTTP {resp.status_code}: {resp.text[:200]}", recoverable=recoverable)
 
     @staticmethod

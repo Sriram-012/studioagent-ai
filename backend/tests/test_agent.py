@@ -142,3 +142,21 @@ async def test_request_validation_in_graph(settings, mcp):
     assert final["status"] == "failed" and final["error_code"] == "validation_error"
     final = await run(make_deps(settings, {"fal": fal}, mcp), prompt="x", image=b"not an image", image_mime=None)
     assert final["status"] == "failed" and fal.calls == 0
+
+
+def test_provider_error_classification():
+    import httpx
+    from app.providers.fal import FalProvider
+    from app.providers.gemini import _classify
+
+    with pytest.raises(ConfigurationRequired):
+        FalProvider._raise_for_status(httpx.Response(401, text="unauthorized"))
+    with pytest.raises(ProviderError) as exc_info:
+        FalProvider._raise_for_status(httpx.Response(403, json={"detail": "Exhausted balance"}))
+    assert exc_info.value.recoverable is False and "Exhausted balance" in str(exc_info.value)
+
+    class _QuotaErr(Exception):
+        code = 429
+
+    err = _classify(_QuotaErr("429 RESOURCE_EXHAUSTED: You exceeded your current quota, check billing"))
+    assert err.recoverable is False and "quota exhausted" in str(err).lower()

@@ -15,8 +15,12 @@ def _classify(exc: Exception) -> ProviderError:
     code = getattr(exc, "code", None)
     if code in (401, 403) or "API key" in text and "invalid" in text.lower():
         return ConfigurationRequired("Gemini rejected the credentials (check GEMINI_API_KEY)")
-    recoverable = code in (408, 429, 500, 502, 503, 504) or isinstance(exc, (asyncio.TimeoutError, TimeoutError))
-    return ProviderError(f"Gemini error: {text[:200]}", recoverable=recoverable)
+    quota_exhausted = "exceeded your current quota" in text.lower() or "RESOURCE_EXHAUSTED" in text and "billing" in text.lower()
+    recoverable = (code in (408, 500, 502, 503, 504) or (code == 429 and not quota_exhausted)
+                   or isinstance(exc, (asyncio.TimeoutError, TimeoutError)))
+    if quota_exhausted:
+        return ProviderError('Gemini quota exhausted for this model (enable billing in Google AI Studio)', recoverable=False)
+    return ProviderError(f'Gemini error: {text[:200]}', recoverable=recoverable)
 
 
 class GeminiProvider(ImageProvider):

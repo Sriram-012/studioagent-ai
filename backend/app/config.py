@@ -16,8 +16,8 @@ class Settings(BaseSettings):
     fal_key: str = ""
 
     # Models
-    gemini_text_model: str = "gemini-2.5-flash"
-    gemini_image_model: str = "gemini-2.5-flash-image"
+    gemini_text_model: str = "gemini-3.5-flash-lite"
+    gemini_image_model: str = "gemini-3.1-flash-image"
 
     # Infrastructure
     database_url: str = "sqlite:///./studioagent.db"

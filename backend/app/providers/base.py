@@ -56,7 +56,7 @@ TOOLS: tuple[ToolSpec, ...] = (
              "FLUX dev image-to-image editing"),
     ToolSpec("fal_bria_bg", "fal", "fal-ai/bria/background/replace", (BACKGROUND_REPLACE,), "balanced", 0.04,
              "Bria background replacement that preserves the product"),
-    ToolSpec("gemini_image", "gemini", "gemini-2.5-flash-image",
+    ToolSpec("gemini_image", "gemini", "gemini-3.1-flash-image",
              (TEXT_TO_IMAGE, IMAGE_EDIT, BACKGROUND_REPLACE), "quality", 0.039,
              "Gemini native image generation and editing"),
 )

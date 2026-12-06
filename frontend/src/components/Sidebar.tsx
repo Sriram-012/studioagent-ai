@@ -29,9 +29,23 @@ export default function Sidebar({ view, onNavigate, collapsed, onToggle, mobileO
           mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         } ${collapsed ? "w-60 md:w-14" : "w-60"}`}
       >
-        <div className="flex h-14 items-center gap-2 border-b border-border px-3.5">
-          <Sparkles size={18} className="shrink-0 text-accent" />
-          {!collapsed && <span className="truncate text-sm font-semibold">StudioAgent AI</span>}
+        <div className="flex h-14 items-center gap-2 border-b border-border px-3">
+          {!collapsed && (
+            <>
+              <Sparkles size={18} className="shrink-0 text-accent" />
+              <span className="truncate text-sm font-semibold">StudioAgent AI</span>
+            </>
+          )}
+          <button
+            onClick={onToggle}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className={`hidden rounded-md p-1.5 text-muted transition-colors hover:bg-white/5 hover:text-text md:inline-flex ${
+              collapsed ? "mx-auto" : "ml-auto"
+            }`}
+          >
+            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+          </button>
           <button className="ml-auto text-muted hover:text-text md:hidden" onClick={onCloseMobile} aria-label="Close navigation">
             <X size={16} />
           </button>
@@ -52,16 +66,6 @@ export default function Sidebar({ view, onNavigate, collapsed, onToggle, mobileO
             </button>
           ))}
         </nav>
-        <div className="hidden border-t border-border p-2 md:block">
-          <button
-            onClick={onToggle}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className="flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-sm text-muted transition-colors hover:bg-white/5 hover:text-text"
-          >
-            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-            {!collapsed && <span>Collapse</span>}
-          </button>
-        </div>
       </aside>
     </>
   );
